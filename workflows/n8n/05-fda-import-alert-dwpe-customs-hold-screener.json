@@ -1,0 +1,213 @@
+{
+  "name": "US FDA Import Alert (DWPE), Red List & Debarment Customs Screener (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## US FDA Import Alert (DWPE), Red List & Section 306 Debarment Screener\n\n**Actor:** `schmidt_gmp/fda-import-alert-customs-screener`\n**Store:** https://apify.com/schmidt_gmp/fda-import-alert-customs-screener\n**PPE Event:** `fda-import-alert-check` ($0.05 USD per check)\n\n### Setup\n1. Add environment variable `APIFY_TOKEN` in n8n.\n2. Trigger manually or via Webhook (`POST /webhook/fda-import-alert-screener`) with `{ suppliers, country, productCategory, importAlertNumbers }`.\n3. DWPE Red List, Section 306 Debarment, or Class I/II Enforcement hits route to Customs & Trade Hold.",
+        "height": 250,
+        "width": 520
+      },
+      "id": "50050005-0005-4000-8000-000000000001",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 40]
+    },
+    {
+      "parameters": {},
+      "id": "50050005-0005-4000-8000-000000000002",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 340]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fda-import-alert-screener",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "50050005-0005-4000-8000-000000000003",
+      "name": "Customs Shipment Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 520],
+      "webhookId": "fda-import-alert-screener"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fld-suppliers",
+              "name": "suppliers",
+              "value": "={{ $json.body?.suppliers || $json.suppliers || ['Akron Formulations India Private Limited'] }}",
+              "type": "array"
+            },
+            {
+              "id": "fld-country",
+              "name": "country",
+              "value": "={{ $json.body?.country ?? $json.country ?? 'IN' }}",
+              "type": "string"
+            },
+            {
+              "id": "fld-category",
+              "name": "productCategory",
+              "value": "={{ $json.body?.productCategory || $json.productCategory || 'DRUGS' }}",
+              "type": "string"
+            },
+            {
+              "id": "fld-alerts",
+              "name": "importAlertNumbers",
+              "value": "={{ $json.body?.importAlertNumbers || $json.importAlertNumbers || [] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "50050005-0005-4000-8000-000000000004",
+      "name": "Normalize Customs Screening Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [440, 420]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/schmidt_gmp~fda-import-alert-customs-screener/run-sync-get-dataset-items",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ suppliers: $json.suppliers, country: $json.country, productCategory: $json.productCategory, importAlertNumbers: $json.importAlertNumbers, includeOpenFdaEnforcement: true, includeGreenList: true, fuzzyMatchThreshold: 82, maxAlertsToScan: 60, maxSurveillanceResults: 25 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "50050005-0005-4000-8000-000000000005",
+      "name": "Run FDA Import Alert Screener (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 420]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn items.map((item) => {\n  const d = item.json || {};\n  const importStatus = String(d.importStatus || 'CLEAR');\n  const riskScore = Number(d.customsHoldRiskScore ?? 0);\n  const debarred = Boolean(d.debarredCorporateMatch);\n  const activeHolds = Number(d.activeClass1Or2HoldsCount ?? 0);\n  const matchedAlerts = Array.isArray(d.matchedImportAlertNumbers) ? d.matchedImportAlertNumbers : [];\n  const greenExemptions = Array.isArray(d.greenListExemptionMatches) ? d.greenListExemptionMatches : [];\n  const customsHoldRequired =\n    importStatus === 'DWPE_RED_LIST_MATCH' ||\n    importStatus === 'DEBARRED' ||\n    debarred ||\n    activeHolds > 0 ||\n    riskScore >= 60;\n  return {\n    json: {\n      ...d,\n      matchedAlertsCount: matchedAlerts.length,\n      greenExemptionsCount: greenExemptions.length,\n      customsHoldRequired,\n      customsDecision: customsHoldRequired ? 'HOLD_DWPE_OR_DEBARMENT' : 'CLEAR_FOR_CUSTOMS_ENTRY',\n      auditTrailHash: d.auditTrailHash || null\n    }\n  };\n});"
+      },
+      "id": "50050005-0005-4000-8000-000000000006",
+      "name": "Evaluate DWPE & Section 306 Risk",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 420]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-fda-dwpe",
+              "leftValue": "={{ $json.customsHoldRequired }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "50050005-0005-4000-8000-000000000007",
+      "name": "Route Clear Shipment vs Customs Hold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1160, 420]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dwpe-clear",
+              "name": "status",
+              "value": "CLEARED_FOR_US_CUSTOMS_FILING",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "50050005-0005-4000-8000-000000000008",
+      "name": "Release Customs Clearance",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1400, 320]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dwpe-hold",
+              "name": "status",
+              "value": "BLOCKED_FDA_DWPE_OR_DEBARMENT_HOLD",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "50050005-0005-4000-8000-000000000009",
+      "name": "Place DWPE Customs & Trade Hold",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1400, 520]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Normalize Customs Screening Input", "type": "main", "index": 0 }]]
+    },
+    "Customs Shipment Webhook": {
+      "main": [[{ "node": "Normalize Customs Screening Input", "type": "main", "index": 0 }]]
+    },
+    "Normalize Customs Screening Input": {
+      "main": [[{ "node": "Run FDA Import Alert Screener (Apify)", "type": "main", "index": 0 }]]
+    },
+    "Run FDA Import Alert Screener (Apify)": {
+      "main": [[{ "node": "Evaluate DWPE & Section 306 Risk", "type": "main", "index": 0 }]]
+    },
+    "Evaluate DWPE & Section 306 Risk": {
+      "main": [[{ "node": "Route Clear Shipment vs Customs Hold", "type": "main", "index": 0 }]]
+    },
+    "Route Clear Shipment vs Customs Hold": {
+      "main": [
+        [{ "node": "Release Customs Clearance", "type": "main", "index": 0 }],
+        [{ "node": "Place DWPE Customs & Trade Hold", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

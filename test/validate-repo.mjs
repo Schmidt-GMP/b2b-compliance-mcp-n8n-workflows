@@ -12,12 +12,14 @@ const EXPECTED_ACTORS = [
   'schmidt_gmp/fda-medtech-compliance-verifier',
   'schmidt_gmp/global-sanctions-sec-kyb-screener',
   'schmidt_gmp/ai-search-geo-website-auditor',
+  'schmidt_gmp/fda-import-alert-customs-screener',
+  'schmidt_gmp/gmp-api-cdmo-supplier-qualifier',
 ];
 
 // 1. Validate n8n workflows
 const workflowDir = path.join(rootDir, 'workflows/n8n');
 const workflowFiles = fs.readdirSync(workflowDir).filter((f) => f.endsWith('.json')).sort();
-assert.equal(workflowFiles.length, 4, 'Expected 4 n8n workflow templates');
+assert.equal(workflowFiles.length, 6, 'Expected 6 n8n workflow templates');
 
 for (const file of workflowFiles) {
   const wf = JSON.parse(fs.readFileSync(path.join(workflowDir, file), 'utf8'));
@@ -74,13 +76,13 @@ const pyOut = JSON.parse(
     encoding: 'utf8',
   })
 );
-assert.equal(pyOut.length, 4, 'Python quickstart must configure all 4 actors');
+assert.equal(pyOut.length, 6, 'Python quickstart must configure all 6 actors');
 
 const jsOut = JSON.parse(
   execFileSync(process.execPath, [path.join(rootDir, 'examples/nodejs/run_compliance_suite.mjs'), '--actor', 'all', '--dry-run'], {
     encoding: 'utf8',
   })
 );
-assert.equal(jsOut.length, 4, 'Node.js quickstart must configure all 4 actors');
+assert.equal(jsOut.length, 6, 'Node.js quickstart must configure all 6 actors');
 
-console.log('All b2b-compliance-mcp-n8n-workflows validations passed (4 n8n JSONs, 4 MCP configs, Python & Node.js quickstarts).');
+console.log('All b2b-compliance-mcp-n8n-workflows validations passed (6 n8n JSONs, 4 MCP configs for 6 Actors, Python & Node.js quickstarts).');

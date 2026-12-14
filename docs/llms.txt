@@ -1,19 +1,21 @@
 # b2b-compliance-mcp-n8n-workflows
 
-> Production-ready n8n workflows, Make.com HTTP blueprints, MCP configurations (`@apify/actors-mcp-server`) for Claude Desktop, Cursor, and Windsurf, plus Python and Node.js quickstarts for automated B2B KYB, FDA MedTech, OFAC/SEC Sanctions, and AI Search (GEO) / `llms.txt` bulk auditing.
+> Production-ready n8n workflows, Make.com HTTP blueprints, MCP configurations (`@apify/actors-mcp-server`) for Claude Desktop, Cursor, and Windsurf, plus Python and Node.js quickstarts for automated B2B KYB, FDA MedTech, FDA Import Alerts (DWPE), OFAC/SEC Sanctions, Global GMP DMF/CDMO Supplier Qualification, and AI Search (GEO) / `llms.txt` bulk auditing.
 
 ## Documentation & Live Hub
 - [Developer Hub & Interactive Configurator](https://schmidt-gmp.github.io/b2b-compliance-mcp-n8n-workflows/)
 - [GitHub Repository](https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows)
 - [Apify Developer Profile (schmidt_gmp)](https://apify.com/schmidt_gmp)
 
-## Apify Actors Included
+## Apify Actors Included (6 Actors)
 - [Swiss Corporate KYB Verifier (UID/MWST, SECO, SHAB, FINMA, LEI)](https://apify.com/schmidt_gmp/swiss-kyb-compliance-verifier): `schmidt_gmp/swiss-kyb-compliance-verifier`
 - [US FDA MedTech, 510(k), GUDID & Recall Verifier](https://apify.com/schmidt_gmp/fda-medtech-compliance-verifier): `schmidt_gmp/fda-medtech-compliance-verifier`
 - [Global Corporate Sanctions (OFAC/EU/UN), SEC EDGAR & LEI Screener](https://apify.com/schmidt_gmp/global-sanctions-sec-kyb-screener): `schmidt_gmp/global-sanctions-sec-kyb-screener`
 - [AI Search (GEO) & llms.txt Bulk Website Auditor](https://apify.com/schmidt_gmp/ai-search-geo-website-auditor): `schmidt_gmp/ai-search-geo-website-auditor`
+- [US FDA Import Alert (DWPE), Red List & Debarment Screener](https://apify.com/schmidt_gmp/fda-import-alert-customs-screener): `schmidt_gmp/fda-import-alert-customs-screener` (PPE: `fda-import-alert-check` = $0.05 USD)
+- [Global GMP API, DMF & CDMO Supplier Qualification Engine](https://apify.com/schmidt_gmp/gmp-api-cdmo-supplier-qualifier): `schmidt_gmp/gmp-api-cdmo-supplier-qualifier` (PPE: `gmp-supplier-dossier` = $0.15 USD)
 
 ## Integration Assets
-- n8n Import JSONs: `workflows/n8n/01-swiss-uid-seco-kyb-vendor-onboarding.json`, `workflows/n8n/02-fda-medtech-510k-gudid-recall-check.json`, `workflows/n8n/03-global-ofac-sec-lei-kyb-onboarding.json`, `workflows/n8n/04-bulk-agency-llms-txt-geo-lead-scoring.json`
+- n8n Import JSONs: `workflows/n8n/01-swiss-uid-seco-kyb-vendor-onboarding.json`, `workflows/n8n/02-fda-medtech-510k-gudid-recall-check.json`, `workflows/n8n/03-global-ofac-sec-lei-kyb-onboarding.json`, `workflows/n8n/04-bulk-agency-llms-txt-geo-lead-scoring.json`, `workflows/n8n/05-fda-import-alert-dwpe-customs-hold-screener.json`, `workflows/n8n/06-global-gmp-dmf-cdmo-supplier-qualification.json`
 - MCP Configs: `mcp/claude_desktop_config.json`, `mcp/cursor-mcp.json`, `mcp/windsurf-mcp_config.json`, `mcp/streamable-http-mcp.json`
 - SDK Quickstarts: `examples/python/run_compliance_suite.py`, `examples/nodejs/run_compliance_suite.mjs`

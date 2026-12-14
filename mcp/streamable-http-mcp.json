@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "apify-b2b-compliance-geo": {
-      "url": "https://mcp.apify.com?tools=actors,docs,schmidt_gmp/swiss-kyb-compliance-verifier,schmidt_gmp/fda-medtech-compliance-verifier,schmidt_gmp/global-sanctions-sec-kyb-screener,schmidt_gmp/ai-search-geo-website-auditor",
+      "url": "https://mcp.apify.com?tools=actors,docs,schmidt_gmp/swiss-kyb-compliance-verifier,schmidt_gmp/fda-medtech-compliance-verifier,schmidt_gmp/global-sanctions-sec-kyb-screener,schmidt_gmp/ai-search-geo-website-auditor,schmidt_gmp/fda-import-alert-customs-screener,schmidt_gmp/gmp-api-cdmo-supplier-qualifier",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }

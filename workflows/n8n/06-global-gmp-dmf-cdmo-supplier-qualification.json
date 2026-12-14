@@ -1,0 +1,207 @@
+{
+  "name": "Global GMP API, DMF & CDMO Supplier Qualification Engine (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Global GMP API, DMF & CDMO Supplier Qualification Engine\n\n**Actor:** `schmidt_gmp/gmp-api-cdmo-supplier-qualifier`\n**Store:** https://apify.com/schmidt_gmp/gmp-api-cdmo-supplier-qualifier\n**PPE Event:** `gmp-supplier-dossier` ($0.15 USD per dossier)\n\n### Setup & GxP Notice\n1. Add environment variable `APIFY_TOKEN` in n8n.\n2. Submit CDMO/API names, API substances, or FDA DMF numbers (`POST /webhook/gmp-cdmo-supplier-qualification`).\n3. Automated technical aggregation of US FDA DMF/GDUFA/DECRS, SwissGMDP & GLEIF LEI only — does not replace formal ICH Q7/Q10 on-site audits or Qualified Person (QP) release.",
+        "height": 265,
+        "width": 540
+      },
+      "id": "60060006-0006-4000-8000-000000000001",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 30]
+    },
+    {
+      "parameters": {},
+      "id": "60060006-0006-4000-8000-000000000002",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 340]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gmp-cdmo-supplier-qualification",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "60060006-0006-4000-8000-000000000003",
+      "name": "QA Supplier Qualification Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 520],
+      "webhookId": "gmp-cdmo-supplier-qualification"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fld-gmp-queries",
+              "name": "queries",
+              "value": "={{ $json.body?.queries || $json.queries || ['Lonza', 'Siegfried'] }}",
+              "type": "array"
+            },
+            {
+              "id": "fld-gmp-mode",
+              "name": "queryMode",
+              "value": "={{ $json.body?.queryMode || $json.queryMode || 'auto' }}",
+              "type": "string"
+            },
+            {
+              "id": "fld-gmp-dmftypes",
+              "name": "dmfTypes",
+              "value": "={{ $json.body?.dmfTypes || $json.dmfTypes || [] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "60060006-0006-4000-8000-000000000004",
+      "name": "Normalize GMP Dossier Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [440, 420]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/schmidt_gmp~gmp-api-cdmo-supplier-qualifier/run-sync-get-dataset-items",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ queries: $json.queries, queryMode: $json.queryMode, dmfTypes: $json.dmfTypes, includeInactiveDmfs: false, maxDmfsPerSupplier: 50, maxSuppliersPerSubstance: 3 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "60060006-0006-4000-8000-000000000005",
+      "name": "Run Global GMP & DMF Qualifier (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 420]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn items.map((item) => {\n  const d = item.json || {};\n  const score = Number(d.gmpQualificationScore ?? 0);\n  const recommendation = String(d.qualificationRecommendation || '');\n  const riskFlags = Array.isArray(d.riskFlags) ? d.riskFlags : [];\n  const hasCriticalFlag = riskFlags.some((f) => /warning|recall|import_alert|revoked|suspended/i.test(String(f)));\n  const requiresQpAuditEscalation =\n    score < 70 ||\n    /hold|reject|high|escalat|disqualif/i.test(recommendation) ||\n    hasCriticalFlag;\n  return {\n    json: {\n      supplierCanonicalName: d.supplierCanonicalName || d.queryInput,\n      gmpQualificationScore: score,\n      qualificationRecommendation: recommendation,\n      riskFlags,\n      auditTrailHash: d.auditTrailHash || null,\n      gxpDisclaimer: d.gxpDisclaimer || null,\n      requiresQpAuditEscalation,\n      ...d\n    }\n  };\n});"
+      },
+      "id": "60060006-0006-4000-8000-000000000006",
+      "name": "Evaluate GMP Qualification Dossier",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 420]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-gmp-qp",
+              "leftValue": "={{ $json.requiresQpAuditEscalation }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "60060006-0006-4000-8000-000000000007",
+      "name": "Route Qualified vs QP Audit Escalation",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1160, 420]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "gmp-avl",
+              "name": "status",
+              "value": "PROVISIONALLY_QUALIFIED_PENDING_QUALITY_AGREEMENT",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "60060006-0006-4000-8000-000000000008",
+      "name": "Add to Provisionally Qualified AVL",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1400, 320]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "gmp-qp",
+              "name": "status",
+              "value": "ESCALATE_TO_QA_AND_QUALIFIED_PERSON",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "60060006-0006-4000-8000-000000000009",
+      "name": "Escalate to QA / Qualified Person (QP)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1400, 520]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Normalize GMP Dossier Input", "type": "main", "index": 0 }]]
+    },
+    "QA Supplier Qualification Webhook": {
+      "main": [[{ "node": "Normalize GMP Dossier Input", "type": "main", "index": 0 }]]
+    },
+    "Normalize GMP Dossier Input": {
+      "main": [[{ "node": "Run Global GMP & DMF Qualifier (Apify)", "type": "main", "index": 0 }]]
+    },
+    "Run Global GMP & DMF Qualifier (Apify)": {
+      "main": [[{ "node": "Evaluate GMP Qualification Dossier", "type": "main", "index": 0 }]]
+    },
+    "Evaluate GMP Qualification Dossier": {
+      "main": [[{ "node": "Route Qualified vs QP Audit Escalation", "type": "main", "index": 0 }]]
+    },
+    "Route Qualified vs QP Audit Escalation": {
+      "main": [
+        [{ "node": "Add to Provisionally Qualified AVL", "type": "main", "index": 0 }],
+        [{ "node": "Escalate to QA / Qualified Person (QP)", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

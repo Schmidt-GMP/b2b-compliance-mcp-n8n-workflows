@@ -1,9 +1,9 @@
 {
   "name": "b2b-compliance-mcp-n8n-workflows",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "license": "MIT",
-  "description": "Import-ready n8n workflow templates, MCP configs (Claude Desktop, Cursor, Windsurf), and Python/Node.js quickstarts for Swiss KYB, US FDA MedTech, Global OFAC/SEC Sanctions, and AI Search GEO Audits via Apify Actors.",
+  "description": "Import-ready n8n workflow templates, MCP configs (Claude Desktop, Cursor, Windsurf), and Python/Node.js quickstarts for Swiss KYB, US FDA MedTech, US FDA Import Alerts (DWPE), Global OFAC/SEC Sanctions, Global GMP DMF/CDMO Supplier Qualification, and AI Search GEO Audits via Apify Actors.",
   "scripts": {
     "test": "node test/validate-repo.mjs"
   },
@@ -21,7 +21,11 @@
     "fda-compliance",
     "llms-txt",
     "geo-seo",
-    "apify-actor"
+    "apify-actor",
+    "gmp-compliance",
+    "pharma-qa",
+    "fda-import-alert",
+    "supplier-qualification"
   ],
   "author": "Christian Schmidt (Schmidt-GMP)"
 }

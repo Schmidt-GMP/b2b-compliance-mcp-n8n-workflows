@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
- * Node.js Quickstart for schmidt_gmp B2B Compliance & GEO Apify Actors.
+ * Node.js Quickstart for all 6 schmidt_gmp B2B Compliance, Pharma QA & GEO Apify Actors.
  * Uses built-in Node 18+ fetch (zero dependencies).
  *
  * Usage:
  *   export APIFY_TOKEN="apify_api_..."
  *   node examples/nodejs/run_compliance_suite.mjs --actor swiss
+ *   node examples/nodejs/run_compliance_suite.mjs --actor fda-import
+ *   node examples/nodejs/run_compliance_suite.mjs --actor gmp
  *   node examples/nodejs/run_compliance_suite.mjs --actor all --dry-run
  */
 
@@ -91,6 +93,33 @@ const ACTOR_SPECS = {
       maxDomains: 1000,
     },
   },
+  'fda-import': {
+    actorId: 'schmidt_gmp~fda-import-alert-customs-screener',
+    storeUrl: 'https://apify.com/schmidt_gmp/fda-import-alert-customs-screener',
+    payload: {
+      suppliers: ['Akron Formulations India Private Limited'],
+      country: 'IN',
+      productCategory: 'DRUGS',
+      importAlertNumbers: [],
+      includeOpenFdaEnforcement: true,
+      includeGreenList: true,
+      fuzzyMatchThreshold: 82,
+      maxAlertsToScan: 60,
+      maxSurveillanceResults: 25,
+    },
+  },
+  gmp: {
+    actorId: 'schmidt_gmp~gmp-api-cdmo-supplier-qualifier',
+    storeUrl: 'https://apify.com/schmidt_gmp/gmp-api-cdmo-supplier-qualifier',
+    payload: {
+      queries: ['Lonza', 'Siegfried'],
+      queryMode: 'auto',
+      dmfTypes: [],
+      includeInactiveDmfs: false,
+      maxDmfsPerSupplier: 50,
+      maxSuppliersPerSubstance: 3,
+    },
+  },
 };
 
 function parseArgs(argv) {
@@ -110,7 +139,7 @@ function parseArgs(argv) {
 async function runActor(key, token, dryRun) {
   const spec = ACTOR_SPECS[key];
   if (!spec) {
-    throw new Error(`Unknown actor key "${key}". Use swiss, fda, global, geo, or all.`);
+    throw new Error(`Unknown actor key "${key}". Use swiss, fda, global, geo, fda-import, gmp, or all.`);
   }
   const endpoint = `https://api.apify.com/v2/acts/${spec.actorId}/run-sync-get-dataset-items`;
   if (dryRun) {

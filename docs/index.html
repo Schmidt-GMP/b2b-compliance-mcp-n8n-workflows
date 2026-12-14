@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>B2B Compliance, KYB, FDA &amp; AI Search GEO — MCP Configs &amp; n8n Workflows</title>
-  <meta name="description" content="Open-source n8n workflow templates, Make.com HTTP blueprints, Claude Desktop/Cursor/Windsurf MCP configs (@apify/actors-mcp-server), and Python/Node.js quickstarts for Swiss KYB, FDA MedTech, OFAC/SEC Sanctions, and AI Search GEO auditing." />
+  <title>B2B Compliance, Pharma GMP, FDA Import Alert &amp; AI Search GEO — MCP Configs &amp; n8n Workflows</title>
+  <meta name="description" content="Open-source n8n workflow templates, Make.com HTTP blueprints, Claude Desktop/Cursor/Windsurf MCP configs (@apify/actors-mcp-server), and Python/Node.js quickstarts for Swiss KYB, FDA MedTech, FDA Import Alerts (DWPE), Global OFAC/SEC Sanctions, Global GMP DMF/CDMO Qualification, and AI Search GEO auditing." />
   <link rel="canonical" href="https://schmidt-gmp.github.io/b2b-compliance-mcp-n8n-workflows/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="B2B Compliance &amp; GEO — MCP Server Configs &amp; n8n Workflows" />
-  <meta property="og:description" content="Connect Claude Desktop, Cursor, Windsurf, n8n, Make.com, Python, and Node.js to 4 production Apify compliance and GEO auditing Actors." />
+  <meta property="og:title" content="B2B Compliance, Pharma GMP &amp; GEO — MCP Server Configs &amp; n8n Workflows" />
+  <meta property="og:description" content="Connect Claude Desktop, Cursor, Windsurf, n8n, Make.com, Python, and Node.js to 6 production Apify compliance, Pharma QA, and GEO auditing Actors." />
   <meta property="og:url" content="https://schmidt-gmp.github.io/b2b-compliance-mcp-n8n-workflows/" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareSourceCode",
     "name": "b2b-compliance-mcp-n8n-workflows",
-    "description": "Import-ready n8n workflows, MCP configurations (@apify/actors-mcp-server) for Claude Desktop, Cursor, and Windsurf, and Python/Node.js quickstarts for Swiss KYB, US FDA MedTech, Global OFAC/SEC Sanctions, and AI Search GEO Audits.",
+    "description": "Import-ready n8n workflows, MCP configurations (@apify/actors-mcp-server) for Claude Desktop, Cursor, and Windsurf, and Python/Node.js quickstarts for Swiss KYB, US FDA MedTech, US FDA Import Alerts (DWPE), Global OFAC/SEC Sanctions, Global GMP DMF/CDMO Supplier Qualification, and AI Search GEO Audits.",
     "codeRepository": "https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows",
     "url": "https://schmidt-gmp.github.io/b2b-compliance-mcp-n8n-workflows/",
     "license": "https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows/blob/main/LICENSE",
@@ -38,6 +38,7 @@
       --border: #334155;
       --accent: #38bdf8;
       --accent-2: #10b981;
+      --accent-3: #f59e0b;
       --radius: 10px;
     }
     * { box-sizing: border-box; }
@@ -67,7 +68,7 @@
     header p {
       margin: 0 0 1.25rem;
       color: #cbd5e1;
-      max-width: 800px;
+      max-width: 820px;
     }
     .cta-row {
       display: flex;
@@ -130,6 +131,10 @@
       background: rgba(16, 185, 129, 0.15);
       color: var(--accent-2);
     }
+    .pill-amber {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-3);
+    }
     .tabs {
       display: flex;
       flex-wrap: wrap;
@@ -183,8 +188,8 @@
 <body>
   <header>
     <div class="container">
-      <h1>B2B Compliance, KYB, FDA &amp; AI Search GEO — MCP &amp; n8n Hub</h1>
-      <p>Drop-in n8n workflows, Make.com HTTP blueprints, Model Context Protocol (<code>@apify/actors-mcp-server</code>) configs for Claude Desktop, Cursor, and Windsurf, plus Python and Node.js quickstarts for 4 production compliance &amp; GEO Actors.</p>
+      <h1>B2B Compliance, Pharma GMP, FDA Import Alert &amp; GEO — MCP &amp; n8n Hub</h1>
+      <p>Drop-in n8n workflows, Make.com HTTP blueprints, Model Context Protocol (<code>@apify/actors-mcp-server</code>) configs for Claude Desktop, Cursor, and Windsurf, plus Python and Node.js quickstarts for 6 production compliance, Pharma QA &amp; GEO Actors.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://apify.com/schmidt_gmp">Explore schmidt_gmp on Apify Store</a>
         <a class="btn" href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows">View GitHub Repository</a>
@@ -194,9 +199,9 @@
   </header>
 
   <main class="container">
-    <!-- Section 1: 4 Apify Actors -->
+    <!-- Section 1: 6 Apify Actors -->
     <section id="actors">
-      <h2>1. Supported Apify Actors &amp; n8n Workflow Templates</h2>
+      <h2>1. Supported Apify Actors &amp; n8n Workflow Templates (6 Actors)</h2>
       <div class="grid-2">
         <article class="card">
           <div>
@@ -245,13 +250,37 @@
             <a class="btn" href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows/blob/main/workflows/n8n/04-bulk-agency-llms-txt-geo-lead-scoring.json">n8n JSON</a>
           </div>
         </article>
+
+        <article class="card">
+          <div>
+            <span class="pill pill-amber">Customs &amp; DWPE · $0.05/check</span>
+            <h3>US FDA Import Alert (DWPE), Red List &amp; Debarment Screener</h3>
+            <p>Screens foreign &amp; US manufacturers, exporters, product categories, and countries against official US FDA Import Alerts (DWPE Red/Green Lists), Section 306 Corporate Debarments, and openFDA Class I/II Enforcement holds.</p>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="https://apify.com/schmidt_gmp/fda-import-alert-customs-screener">Open Apify Actor</a>
+            <a class="btn" href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows/blob/main/workflows/n8n/05-fda-import-alert-dwpe-customs-hold-screener.json">n8n JSON</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="pill pill-amber">Pharma GMP &amp; CDMO · $0.15/dossier</span>
+            <h3>Global GMP API, DMF &amp; CDMO Supplier Qualification Engine</h3>
+            <p>Cross-registry pharma vendor qualification dossier across US FDA (DMF, GDUFA, DECRS, Warning Letters, openFDA Enforcement &amp; NDC), Swissmedic SwissGMDP, and GLEIF LEI registries with SHA-256 audit hashes.</p>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="https://apify.com/schmidt_gmp/gmp-api-cdmo-supplier-qualifier">Open Apify Actor</a>
+            <a class="btn" href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows/blob/main/workflows/n8n/06-global-gmp-dmf-cdmo-supplier-qualification.json">n8n JSON</a>
+          </div>
+        </article>
       </div>
     </section>
 
     <!-- Section 2: MCP Configurations -->
     <section id="mcp">
       <h2>2. MCP Server Configurations (<code>@apify/actors-mcp-server</code>)</h2>
-      <p class="muted-note">Expose all four <code>schmidt_gmp/*</code> Actors inside Claude Desktop, Cursor, or Windsurf.</p>
+      <p class="muted-note">Expose all six <code>schmidt_gmp/*</code> Actors inside Claude Desktop, Cursor, or Windsurf.</p>
 
       <div class="tabs" data-tabgroup="mcp">
         <button type="button" class="tab-btn active" data-tab="claude">Claude Desktop</button>
@@ -270,7 +299,7 @@
         "-y",
         "@apify/actors-mcp-server",
         "--tools",
-        "actors,docs,schmidt_gmp/swiss-kyb-compliance-verifier,schmidt_gmp/fda-medtech-compliance-verifier,schmidt_gmp/global-sanctions-sec-kyb-screener,schmidt_gmp/ai-search-geo-website-auditor"
+        "actors,docs,schmidt_gmp/swiss-kyb-compliance-verifier,schmidt_gmp/fda-medtech-compliance-verifier,schmidt_gmp/global-sanctions-sec-kyb-screener,schmidt_gmp/ai-search-geo-website-auditor,schmidt_gmp/fda-import-alert-customs-screener,schmidt_gmp/gmp-api-cdmo-supplier-qualifier"
       ],
       "env": {
         "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"
@@ -290,7 +319,7 @@
         "-y",
         "@apify/actors-mcp-server",
         "--tools",
-        "actors,docs,schmidt_gmp/swiss-kyb-compliance-verifier,schmidt_gmp/fda-medtech-compliance-verifier,schmidt_gmp/global-sanctions-sec-kyb-screener,schmidt_gmp/ai-search-geo-website-auditor"
+        "actors,docs,schmidt_gmp/swiss-kyb-compliance-verifier,schmidt_gmp/fda-medtech-compliance-verifier,schmidt_gmp/global-sanctions-sec-kyb-screener,schmidt_gmp/ai-search-geo-website-auditor,schmidt_gmp/fda-import-alert-customs-screener,schmidt_gmp/gmp-api-cdmo-supplier-qualifier"
       ],
       "env": {
         "APIFY_TOKEN": "${env:APIFY_TOKEN}"
@@ -310,7 +339,7 @@
         "-y",
         "@apify/actors-mcp-server",
         "--tools",
-        "actors,docs,schmidt_gmp/swiss-kyb-compliance-verifier,schmidt_gmp/fda-medtech-compliance-verifier,schmidt_gmp/global-sanctions-sec-kyb-screener,schmidt_gmp/ai-search-geo-website-auditor"
+        "actors,docs,schmidt_gmp/swiss-kyb-compliance-verifier,schmidt_gmp/fda-medtech-compliance-verifier,schmidt_gmp/global-sanctions-sec-kyb-screener,schmidt_gmp/ai-search-geo-website-auditor,schmidt_gmp/fda-import-alert-customs-screener,schmidt_gmp/gmp-api-cdmo-supplier-qualifier"
       ],
       "env": {
         "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"
@@ -325,7 +354,7 @@
 <pre><code>{
   "mcpServers": {
     "apify-b2b-compliance-geo": {
-      "url": "https://mcp.apify.com?tools=actors,docs,schmidt_gmp/swiss-kyb-compliance-verifier,schmidt_gmp/fda-medtech-compliance-verifier,schmidt_gmp/global-sanctions-sec-kyb-screener,schmidt_gmp/ai-search-geo-website-auditor",
+      "url": "https://mcp.apify.com?tools=actors,docs,schmidt_gmp/swiss-kyb-compliance-verifier,schmidt_gmp/fda-medtech-compliance-verifier,schmidt_gmp/global-sanctions-sec-kyb-screener,schmidt_gmp/ai-search-geo-website-auditor,schmidt_gmp/fda-import-alert-customs-screener,schmidt_gmp/gmp-api-cdmo-supplier-qualifier",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
@@ -350,30 +379,41 @@
 python3 examples/python/run_compliance_suite.py --actor swiss
 python3 examples/python/run_compliance_suite.py --actor fda
 python3 examples/python/run_compliance_suite.py --actor global
-python3 examples/python/run_compliance_suite.py --actor geo</code></pre>
+python3 examples/python/run_compliance_suite.py --actor geo
+python3 examples/python/run_compliance_suite.py --actor fda-import
+python3 examples/python/run_compliance_suite.py --actor gmp</code></pre>
       </div>
 
       <div class="tab-panel" data-panel="nodejs" data-tabgroup="sdk">
         <p class="muted-note">Requires Node.js 18+ (<a href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows/blob/main/examples/nodejs/run_compliance_suite.mjs">View full script</a>)</p>
 <pre><code>export APIFY_TOKEN="apify_api_..."
-node examples/nodejs/run_compliance_suite.mjs --actor swiss
+node examples/nodejs/run_compliance_suite.mjs --actor fda-import
+node examples/nodejs/run_compliance_suite.mjs --actor gmp
 node examples/nodejs/run_compliance_suite.mjs --actor all</code></pre>
       </div>
 
       <div class="tab-panel" data-panel="make" data-tabgroup="sdk">
-        <p class="muted-note">Configure a Make.com <strong>HTTP &rarr; Make a request</strong> module pointing to Apify's synchronous Actor run endpoint:</p>
+        <p class="muted-note">Configure a Make.com <strong>HTTP &rarr; Make a request</strong> module pointing to any of the 6 Apify Actors' synchronous endpoints:</p>
 <pre><code>Method:  POST
-URL:     https://api.apify.com/v2/acts/schmidt_gmp~global-sanctions-sec-kyb-screener/run-sync-get-dataset-items
+URL:     https://api.apify.com/v2/acts/schmidt_gmp~fda-import-alert-customs-screener/run-sync-get-dataset-items
 Headers: Authorization: Bearer YOUR_APIFY_TOKEN
          Content-Type: application/json
 Body:
 {
-  "entities": [
-    { "companyName": "Apple Inc.", "countryCode": "US", "ticker": "AAPL" }
-  ],
-  "enableSecEdgar": true,
-  "enableSanctions": true,
-  "enableGleifLei": true
+  "suppliers": ["Akron Formulations India Private Limited"],
+  "country": "IN",
+  "productCategory": "DRUGS",
+  "includeOpenFdaEnforcement": true,
+  "includeGreenList": true
+}
+
+# Or for Global GMP API, DMF &amp; CDMO Qualification:
+URL:     https://api.apify.com/v2/acts/schmidt_gmp~gmp-api-cdmo-supplier-qualifier/run-sync-get-dataset-items
+Body:
+{
+  "queries": ["Lonza", "Siegfried"],
+  "queryMode": "auto",
+  "maxDmfsPerSupplier": 50
 }</code></pre>
       </div>
     </section>

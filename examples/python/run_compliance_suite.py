@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
-Python Quickstart for schmidt_gmp B2B Compliance & GEO Apify Actors.
+Python Quickstart for all 6 schmidt_gmp B2B Compliance, Pharma QA & GEO Apify Actors.
 Uses Python standard library (zero required third-party dependencies).
 
 Usage:
   export APIFY_TOKEN="apify_api_..."
   python3 examples/python/run_compliance_suite.py --actor swiss
+  python3 examples/python/run_compliance_suite.py --actor fda-import
+  python3 examples/python/run_compliance_suite.py --actor gmp
   python3 examples/python/run_compliance_suite.py --actor all --dry-run
 """
 
@@ -98,6 +100,33 @@ ACTOR_SPECS = {
             "maxDomains": 1000,
         },
     },
+    "fda-import": {
+        "actor_id": "schmidt_gmp~fda-import-alert-customs-screener",
+        "store_url": "https://apify.com/schmidt_gmp/fda-import-alert-customs-screener",
+        "payload": {
+            "suppliers": ["Akron Formulations India Private Limited"],
+            "country": "IN",
+            "productCategory": "DRUGS",
+            "importAlertNumbers": [],
+            "includeOpenFdaEnforcement": True,
+            "includeGreenList": True,
+            "fuzzyMatchThreshold": 82,
+            "maxAlertsToScan": 60,
+            "maxSurveillanceResults": 25,
+        },
+    },
+    "gmp": {
+        "actor_id": "schmidt_gmp~gmp-api-cdmo-supplier-qualifier",
+        "store_url": "https://apify.com/schmidt_gmp/gmp-api-cdmo-supplier-qualifier",
+        "payload": {
+            "queries": ["Lonza", "Siegfried"],
+            "queryMode": "auto",
+            "dmfTypes": [],
+            "includeInactiveDmfs": False,
+            "maxDmfsPerSupplier": 50,
+            "maxSuppliersPerSubstance": 3,
+        },
+    },
 }
 
 
@@ -134,10 +163,10 @@ def run_actor(key: str, token: str, dry_run: bool = False) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run schmidt_gmp B2B Compliance & GEO Apify Actors")
+    parser = argparse.ArgumentParser(description="Run schmidt_gmp B2B Compliance, Pharma QA & GEO Apify Actors")
     parser.add_argument(
         "--actor",
-        choices=["swiss", "fda", "global", "geo", "all"],
+        choices=["swiss", "fda", "global", "geo", "fda-import", "gmp", "all"],
         default="all",
         help="Which Actor workflow to run (default: all)",
     )

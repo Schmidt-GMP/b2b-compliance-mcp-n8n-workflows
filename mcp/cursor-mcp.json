@@ -6,7 +6,7 @@
         "-y",
         "@apify/actors-mcp-server",
         "--tools",
-        "actors,docs,schmidt_gmp/swiss-kyb-compliance-verifier,schmidt_gmp/fda-medtech-compliance-verifier,schmidt_gmp/global-sanctions-sec-kyb-screener,schmidt_gmp/ai-search-geo-website-auditor"
+        "actors,docs,schmidt_gmp/swiss-kyb-compliance-verifier,schmidt_gmp/fda-medtech-compliance-verifier,schmidt_gmp/global-sanctions-sec-kyb-screener,schmidt_gmp/ai-search-geo-website-auditor,schmidt_gmp/fda-import-alert-customs-screener,schmidt_gmp/gmp-api-cdmo-supplier-qualifier"
       ],
       "env": {
         "APIFY_TOKEN": "${env:APIFY_TOKEN}"
