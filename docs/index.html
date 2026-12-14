@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>B2B Compliance, KYB, FDA &amp; AI Search GEO — MCP Configs &amp; n8n Workflows</title>
+  <meta name="description" content="Open-source n8n workflow templates, Make.com HTTP blueprints, Claude Desktop/Cursor/Windsurf MCP configs (@apify/actors-mcp-server), and Python/Node.js quickstarts for Swiss KYB, FDA MedTech, OFAC/SEC Sanctions, and AI Search GEO auditing." />
+  <link rel="canonical" href="https://schmidt-gmp.github.io/b2b-compliance-mcp-n8n-workflows/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="B2B Compliance &amp; GEO — MCP Server Configs &amp; n8n Workflows" />
+  <meta property="og:description" content="Connect Claude Desktop, Cursor, Windsurf, n8n, Make.com, Python, and Node.js to 4 production Apify compliance and GEO auditing Actors." />
+  <meta property="og:url" content="https://schmidt-gmp.github.io/b2b-compliance-mcp-n8n-workflows/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "b2b-compliance-mcp-n8n-workflows",
+    "description": "Import-ready n8n workflows, MCP configurations (@apify/actors-mcp-server) for Claude Desktop, Cursor, and Windsurf, and Python/Node.js quickstarts for Swiss KYB, US FDA MedTech, Global OFAC/SEC Sanctions, and AI Search GEO Audits.",
+    "codeRepository": "https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows",
+    "url": "https://schmidt-gmp.github.io/b2b-compliance-mcp-n8n-workflows/",
+    "license": "https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows/blob/main/LICENSE",
+    "programmingLanguage": ["JavaScript", "Python", "JSON"],
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Christian Schmidt",
+      "url": "https://apify.com/schmidt_gmp"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.75rem 0;
+    }
+    header h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.65rem, 3.2vw, 2.4rem);
+      line-height: 1.2;
+    }
+    header p {
+      margin: 0 0 1.25rem;
+      color: #cbd5e1;
+      max-width: 800px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.55rem 1.05rem;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .btn:hover { opacity: 0.9; }
+    main { padding: 2.25rem 0 3.5rem; }
+    section { margin-bottom: 2.5rem; }
+    h2 {
+      font-size: 1.45rem;
+      margin: 0 0 1rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card h3 { margin: 0 0 0.45rem; font-size: 1.1rem; }
+    .card p { margin: 0 0 0.9rem; color: var(--muted); font-size: 0.94rem; }
+    .pill {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      margin-bottom: 0.65rem;
+    }
+    .pill-green {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-2);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+    .tab-btn {
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    pre {
+      margin: 0;
+      padding: 1rem;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 0.5rem;
+    }
+    .muted-note { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.75rem; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.75rem 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>B2B Compliance, KYB, FDA &amp; AI Search GEO — MCP &amp; n8n Hub</h1>
+      <p>Drop-in n8n workflows, Make.com HTTP blueprints, Model Context Protocol (<code>@apify/actors-mcp-server</code>) configs for Claude Desktop, Cursor, and Windsurf, plus Python and Node.js quickstarts for 4 production compliance &amp; GEO Actors.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://apify.com/schmidt_gmp">Explore schmidt_gmp on Apify Store</a>
+        <a class="btn" href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows">View GitHub Repository</a>
+        <a class="btn" href="https://schmidt-gmp.github.io/b2b-compliance-mcp-n8n-workflows/llms.txt">Read llms.txt</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Section 1: 4 Apify Actors -->
+    <section id="actors">
+      <h2>1. Supported Apify Actors &amp; n8n Workflow Templates</h2>
+      <div class="grid-2">
+        <article class="card">
+          <div>
+            <span class="pill">Swiss KYB &amp; Sanctions</span>
+            <h3>Swiss Corporate KYB Verifier</h3>
+            <p>4-in-1 Swiss entity due diligence: verifies BFS UID &amp; MWST/VAT status, screens SECO EmbG sanctions, detects SHAB bankruptcy &amp; FINMA warnings, and enriches GLEIF LEI ownership.</p>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="https://apify.com/schmidt_gmp/swiss-kyb-compliance-verifier">Open Apify Actor</a>
+            <a class="btn" href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows/blob/main/workflows/n8n/01-swiss-uid-seco-kyb-vendor-onboarding.json">n8n JSON</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="pill">MedTech QA / RA</span>
+            <h3>US FDA MedTech, 510(k), GUDID &amp; Recall Verifier</h3>
+            <p>Automates medical device and pharma vendor vetting across openFDA Enforcement Recalls, 510(k) clearances, establishment registrations, UDI/GUDID identifiers, and NDC drugs.</p>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="https://apify.com/schmidt_gmp/fda-medtech-compliance-verifier">Open Apify Actor</a>
+            <a class="btn" href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows/blob/main/workflows/n8n/02-fda-medtech-510k-gudid-recall-check.json">n8n JSON</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="pill">Global AML / KYB</span>
+            <h3>Global Corporate Sanctions (OFAC/EU/UN), SEC &amp; LEI Screener</h3>
+            <p>Unified batch KYB screener querying OFAC, CSL, EU, and UN sanctions lists alongside US SEC EDGAR filings, GLEIF LEI hierarchies, and EU VIES VAT validation.</p>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="https://apify.com/schmidt_gmp/global-sanctions-sec-kyb-screener">Open Apify Actor</a>
+            <a class="btn" href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows/blob/main/workflows/n8n/03-global-ofac-sec-lei-kyb-onboarding.json">n8n JSON</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="pill pill-green">SEO / GEO &amp; RevOps</span>
+            <h3>AI Search (GEO) &amp; llms.txt Bulk Website Auditor</h3>
+            <p>High-concurrency website readiness auditor for B2B agencies: checks <code>robots.txt</code> AI crawlers, <code>llms.txt</code> quality, <code>.well-known</code> MCP discovery, Schema.org markup, and DNS email auth.</p>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="https://apify.com/schmidt_gmp/ai-search-geo-website-auditor">Open Apify Actor</a>
+            <a class="btn" href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows/blob/main/workflows/n8n/04-bulk-agency-llms-txt-geo-lead-scoring.json">n8n JSON</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 2: MCP Configurations -->
+    <section id="mcp">
+      <h2>2. MCP Server Configurations (<code>@apify/actors-mcp-server</code>)</h2>
+      <p class="muted-note">Expose all four <code>schmidt_gmp/*</code> Actors inside Claude Desktop, Cursor, or Windsurf.</p>
+
+      <div class="tabs" data-tabgroup="mcp">
+        <button type="button" class="tab-btn active" data-tab="claude">Claude Desktop</button>
+        <button type="button" class="tab-btn" data-tab="cursor">Cursor</button>
+        <button type="button" class="tab-btn" data-tab="windsurf">Windsurf</button>
+        <button type="button" class="tab-btn" data-tab="http">Hosted HTTP (mcp.apify.com)</button>
+      </div>
+
+      <div class="tab-panel active" data-panel="claude" data-tabgroup="mcp">
+        <p class="muted-note">File: <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (<a href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows/blob/main/mcp/claude_desktop_config.json">Download raw JSON</a>)</p>
+<pre><code>{
+  "mcpServers": {
+    "apify-b2b-compliance-geo": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@apify/actors-mcp-server",
+        "--tools",
+        "actors,docs,schmidt_gmp/swiss-kyb-compliance-verifier,schmidt_gmp/fda-medtech-compliance-verifier,schmidt_gmp/global-sanctions-sec-kyb-screener,schmidt_gmp/ai-search-geo-website-auditor"
+      ],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}</code></pre>
+      </div>
+
+      <div class="tab-panel" data-panel="cursor" data-tabgroup="mcp">
+        <p class="muted-note">File: <code>.cursor/mcp.json</code> or <code>~/.cursor/mcp.json</code> (<a href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows/blob/main/mcp/cursor-mcp.json">Download raw JSON</a>)</p>
+<pre><code>{
+  "mcpServers": {
+    "apify-b2b-compliance-geo": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@apify/actors-mcp-server",
+        "--tools",
+        "actors,docs,schmidt_gmp/swiss-kyb-compliance-verifier,schmidt_gmp/fda-medtech-compliance-verifier,schmidt_gmp/global-sanctions-sec-kyb-screener,schmidt_gmp/ai-search-geo-website-auditor"
+      ],
+      "env": {
+        "APIFY_TOKEN": "${env:APIFY_TOKEN}"
+      }
+    }
+  }
+}</code></pre>
+      </div>
+
+      <div class="tab-panel" data-panel="windsurf" data-tabgroup="mcp">
+        <p class="muted-note">File: <code>~/.codeium/windsurf/mcp_config.json</code> (<a href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows/blob/main/mcp/windsurf-mcp_config.json">Download raw JSON</a>)</p>
+<pre><code>{
+  "mcpServers": {
+    "apify-b2b-compliance-geo": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@apify/actors-mcp-server",
+        "--tools",
+        "actors,docs,schmidt_gmp/swiss-kyb-compliance-verifier,schmidt_gmp/fda-medtech-compliance-verifier,schmidt_gmp/global-sanctions-sec-kyb-screener,schmidt_gmp/ai-search-geo-website-auditor"
+      ],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}</code></pre>
+      </div>
+
+      <div class="tab-panel" data-panel="http" data-tabgroup="mcp">
+        <p class="muted-note">Hosted Streamable HTTP MCP Endpoint (<a href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows/blob/main/mcp/streamable-http-mcp.json">Download raw JSON</a>)</p>
+<pre><code>{
+  "mcpServers": {
+    "apify-b2b-compliance-geo": {
+      "url": "https://mcp.apify.com?tools=actors,docs,schmidt_gmp/swiss-kyb-compliance-verifier,schmidt_gmp/fda-medtech-compliance-verifier,schmidt_gmp/global-sanctions-sec-kyb-screener,schmidt_gmp/ai-search-geo-website-auditor",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- Section 3: Python, Node.js & Make.com Quickstarts -->
+    <section id="quickstarts">
+      <h2>3. Python, Node.js &amp; Make.com Quickstarts</h2>
+      <div class="tabs" data-tabgroup="sdk">
+        <button type="button" class="tab-btn active" data-tab="python">Python (Stdlib)</button>
+        <button type="button" class="tab-btn" data-tab="nodejs">Node.js (Fetch)</button>
+        <button type="button" class="tab-btn" data-tab="make">Make.com HTTP Module</button>
+      </div>
+
+      <div class="tab-panel active" data-panel="python" data-tabgroup="sdk">
+        <p class="muted-note">Zero external packages required (<a href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows/blob/main/examples/python/run_compliance_suite.py">View full script</a>)</p>
+<pre><code>export APIFY_TOKEN="apify_api_..."
+python3 examples/python/run_compliance_suite.py --actor swiss
+python3 examples/python/run_compliance_suite.py --actor fda
+python3 examples/python/run_compliance_suite.py --actor global
+python3 examples/python/run_compliance_suite.py --actor geo</code></pre>
+      </div>
+
+      <div class="tab-panel" data-panel="nodejs" data-tabgroup="sdk">
+        <p class="muted-note">Requires Node.js 18+ (<a href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows/blob/main/examples/nodejs/run_compliance_suite.mjs">View full script</a>)</p>
+<pre><code>export APIFY_TOKEN="apify_api_..."
+node examples/nodejs/run_compliance_suite.mjs --actor swiss
+node examples/nodejs/run_compliance_suite.mjs --actor all</code></pre>
+      </div>
+
+      <div class="tab-panel" data-panel="make" data-tabgroup="sdk">
+        <p class="muted-note">Configure a Make.com <strong>HTTP &rarr; Make a request</strong> module pointing to Apify's synchronous Actor run endpoint:</p>
+<pre><code>Method:  POST
+URL:     https://api.apify.com/v2/acts/schmidt_gmp~global-sanctions-sec-kyb-screener/run-sync-get-dataset-items
+Headers: Authorization: Bearer YOUR_APIFY_TOKEN
+         Content-Type: application/json
+Body:
+{
+  "entities": [
+    { "companyName": "Apple Inc.", "countryCode": "US", "ticker": "AAPL" }
+  ],
+  "enableSecEdgar": true,
+  "enableSanctions": true,
+  "enableGleifLei": true
+}</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      MIT Licensed · Maintained by <a href="https://apify.com/schmidt_gmp">Christian Schmidt (schmidt_gmp)</a> ·
+      <a href="https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows">GitHub</a> ·
+      <a href="https://schmidt-gmp.github.io/b2b-compliance-mcp-n8n-workflows/sitemap.xml">sitemap.xml</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const group = btn.closest('.tabs').getAttribute('data-tabgroup');
+          const target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tabs[data-tabgroup="' + group + '"] .tab-btn').forEach((b) => {
+            b.classList.toggle('active', b === btn);
+          });
+          document.querySelectorAll('.tab-panel[data-tabgroup="' + group + '"]').forEach((p) => {
+            p.classList.toggle('active', p.getAttribute('data-panel') === target);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

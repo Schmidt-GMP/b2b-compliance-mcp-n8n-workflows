@@ -1,0 +1,3 @@
+# Zero external dependencies required for run_compliance_suite.py (uses Python stdlib urllib).
+# Optional: uncomment apify-client if integrating into an existing Apify Python SDK project:
+# apify-client>=1.8.0

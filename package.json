@@ -1,0 +1,27 @@
+{
+  "name": "b2b-compliance-mcp-n8n-workflows",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Import-ready n8n workflow templates, MCP configs (Claude Desktop, Cursor, Windsurf), and Python/Node.js quickstarts for Swiss KYB, US FDA MedTech, Global OFAC/SEC Sanctions, and AI Search GEO Audits via Apify Actors.",
+  "scripts": {
+    "test": "node test/validate-repo.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Schmidt-GMP/b2b-compliance-mcp-n8n-workflows.git"
+  },
+  "homepage": "https://schmidt-gmp.github.io/b2b-compliance-mcp-n8n-workflows/",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "n8n-workflow",
+    "kyb",
+    "ofac-sanctions",
+    "fda-compliance",
+    "llms-txt",
+    "geo-seo",
+    "apify-actor"
+  ],
+  "author": "Christian Schmidt (Schmidt-GMP)"
+}

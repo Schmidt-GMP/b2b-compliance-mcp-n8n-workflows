@@ -1,0 +1,201 @@
+{
+  "name": "US FDA MedTech 510(k), GUDID & Recall Check (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## US FDA MedTech 510(k), GUDID & Recall Verification\n\n**Actor:** `schmidt_gmp/fda-medtech-compliance-verifier`\n**Store:** https://apify.com/schmidt_gmp/fda-medtech-compliance-verifier\n\n### Setup\n1. Add environment variable `APIFY_TOKEN` in n8n.\n2. Supply company names, 510(k) numbers, UDI/GUDID identifiers, or NDC codes via Webhook or Manual Trigger.\n3. Active recalls route to QA/Regulatory Affairs; clear records proceed to approved supplier registry.",
+        "height": 230,
+        "width": 500
+      },
+      "id": "20020002-0002-4000-8000-000000000001",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 40]
+    },
+    {
+      "parameters": {},
+      "id": "20020002-0002-4000-8000-000000000002",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 320]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fda-medtech-check",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "20020002-0002-4000-8000-000000000003",
+      "name": "Supplier Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 500],
+      "webhookId": "fda-medtech-check"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fld-queries",
+              "name": "queries",
+              "value": "={{ $json.body?.queries || $json.queries || ['Medtronic', 'Pfizer'] }}",
+              "type": "array"
+            },
+            {
+              "id": "fld-qtype",
+              "name": "queryType",
+              "value": "={{ $json.body?.queryType || $json.queryType || 'auto' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "20020002-0002-4000-8000-000000000004",
+      "name": "Prepare FDA Queries",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [440, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/schmidt_gmp~fda-medtech-compliance-verifier/run-sync-get-dataset-items",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ queries: $json.queries, queryType: $json.queryType, includeRecalls: true, include510kAndRegistration: true, includeGudid: true, includeNdcAndAdverseEvents: true, maxRecordsPerSource: 5 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "20020002-0002-4000-8000-000000000005",
+      "name": "Run FDA MedTech Verifier (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn items.map((item) => {\n  const d = item.json || {};\n  const recalls = Array.isArray(d.recalls) ? d.recalls : [];\n  const hasClassIOrOngoingRecall = recalls.some((r) => /class i|ongoing/i.test(JSON.stringify(r)));\n  const clearanceCount = Array.isArray(d.clearances510k) ? d.clearances510k.length : Number(d.clearanceCount || 0);\n  const qaEscalation = hasClassIOrOngoingRecall || (recalls.length > 0 && clearanceCount === 0);\n  return {\n    json: {\n      ...d,\n      recallCount: recalls.length,\n      qaEscalation,\n      qaDecision: qaEscalation ? 'QA_REGULATORY_HOLD' : 'QA_CLEARED'\n    }\n  };\n});"
+      },
+      "id": "20020002-0002-4000-8000-000000000006",
+      "name": "Evaluate FDA Recall & 510(k) Risk",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 400]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-fda-qa",
+              "leftValue": "={{ $json.qaEscalation }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "20020002-0002-4000-8000-000000000007",
+      "name": "Route Cleared vs Recall Hold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1160, 400]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fda-ok",
+              "name": "status",
+              "value": "APPROVED_MEDTECH_SUPPLIER",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "20020002-0002-4000-8000-000000000008",
+      "name": "Approve QA Supplier",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1400, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fda-hold",
+              "name": "status",
+              "value": "ALERT_REGULATORY_AFFAIRS",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "20020002-0002-4000-8000-000000000009",
+      "name": "Notify QA & Regulatory Affairs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1400, 500]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Prepare FDA Queries", "type": "main", "index": 0 }]]
+    },
+    "Supplier Webhook": {
+      "main": [[{ "node": "Prepare FDA Queries", "type": "main", "index": 0 }]]
+    },
+    "Prepare FDA Queries": {
+      "main": [[{ "node": "Run FDA MedTech Verifier (Apify)", "type": "main", "index": 0 }]]
+    },
+    "Run FDA MedTech Verifier (Apify)": {
+      "main": [[{ "node": "Evaluate FDA Recall & 510(k) Risk", "type": "main", "index": 0 }]]
+    },
+    "Evaluate FDA Recall & 510(k) Risk": {
+      "main": [[{ "node": "Route Cleared vs Recall Hold", "type": "main", "index": 0 }]]
+    },
+    "Route Cleared vs Recall Hold": {
+      "main": [
+        [{ "node": "Approve QA Supplier", "type": "main", "index": 0 }],
+        [{ "node": "Notify QA & Regulatory Affairs", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

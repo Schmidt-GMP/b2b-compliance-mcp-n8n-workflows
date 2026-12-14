@@ -1,0 +1,213 @@
+{
+  "name": "Swiss UID & SECO KYB Vendor Onboarding (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Swiss UID / MWST & SECO Sanctions Vendor Onboarding\n\n**Actor:** `schmidt_gmp/swiss-kyb-compliance-verifier`\n**Store:** https://apify.com/schmidt_gmp/swiss-kyb-compliance-verifier\n\n### Setup\n1. Add environment variable `APIFY_TOKEN` in n8n.\n2. Trigger manually or via Webhook (`POST /webhook/swiss-kyb-onboarding`) with `{ referenceId, uid, vatNumber, name }`.\n3. Clean Swiss vendors proceed to ERP approval; SECO/SHAB/FINMA hits route to Compliance Review.",
+        "height": 230,
+        "width": 480
+      },
+      "id": "10010001-0001-4000-8000-000000000001",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 40]
+    },
+    {
+      "parameters": {},
+      "id": "10010001-0001-4000-8000-000000000002",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 320]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "swiss-kyb-onboarding",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "10010001-0001-4000-8000-000000000003",
+      "name": "Vendor Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 500],
+      "webhookId": "swiss-kyb-onboarding"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fld-ref",
+              "name": "referenceId",
+              "value": "={{ $json.body?.referenceId || $json.referenceId || 'VEND-CH-1001' }}",
+              "type": "string"
+            },
+            {
+              "id": "fld-uid",
+              "name": "uid",
+              "value": "={{ $json.body?.uid || $json.uid || 'CHE-102.909.703' }}",
+              "type": "string"
+            },
+            {
+              "id": "fld-vat",
+              "name": "vatNumber",
+              "value": "={{ $json.body?.vatNumber || $json.vatNumber || 'CHE-102.909.703 MWST' }}",
+              "type": "string"
+            },
+            {
+              "id": "fld-name",
+              "name": "name",
+              "value": "={{ $json.body?.name || $json.name || 'Schweizerische Bundesbahnen SBB' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "10010001-0001-4000-8000-000000000004",
+      "name": "Normalize Vendor Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [440, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/schmidt_gmp~swiss-kyb-compliance-verifier/run-sync-get-dataset-items",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ companies: [{ referenceId: $json.referenceId, uid: $json.uid, vatNumber: $json.vatNumber, name: $json.name }], checkMwStVat: true, checkSecoSanctions: true, checkShabAndFinma: true, enrichGleifLei: true, fuzzyMatchThreshold: 86, rateLimitPerMinute: 18, mode: 'live' }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "10010001-0001-4000-8000-000000000005",
+      "name": "Run Swiss KYB Verifier (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn items.map((item) => {\n  const d = item.json || {};\n  const secoHits = Number(d.secoMatches?.length || d.secoSanctionsCount || 0);\n  const finmaHits = Number(d.finmaWarnings?.length || d.finmaWarningCount || 0);\n  const shabBankruptcy = Boolean(d.shabBankruptcyAlert || d.bankruptcyDetected);\n  const uidActive = d.uidStatus ? /active|aktiv/i.test(String(d.uidStatus)) : Boolean(d.uidVerified);\n  const requiresManualReview = secoHits > 0 || finmaHits > 0 || shabBankruptcy || !uidActive;\n  return {\n    json: {\n      ...d,\n      complianceDecision: requiresManualReview ? 'ESCALATE_COMPLIANCE' : 'AUTO_APPROVE',\n      requiresManualReview\n    }\n  };\n});"
+      },
+      "id": "10010001-0001-4000-8000-000000000006",
+      "name": "Evaluate Swiss KYB Risk",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 400]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-swiss-kyb",
+              "leftValue": "={{ $json.requiresManualReview }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "10010001-0001-4000-8000-000000000007",
+      "name": "Route Clean vs Escalated",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1160, 400]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "res-ok",
+              "name": "status",
+              "value": "APPROVED_FOR_ERP_ONBOARDING",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "10010001-0001-4000-8000-000000000008",
+      "name": "Approve Vendor Onboarding",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1400, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "res-esc",
+              "name": "status",
+              "value": "HOLD_FOR_COMPLIANCE_REVIEW",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "10010001-0001-4000-8000-000000000009",
+      "name": "Escalate to Compliance",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1400, 500]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Normalize Vendor Payload", "type": "main", "index": 0 }]]
+    },
+    "Vendor Webhook": {
+      "main": [[{ "node": "Normalize Vendor Payload", "type": "main", "index": 0 }]]
+    },
+    "Normalize Vendor Payload": {
+      "main": [[{ "node": "Run Swiss KYB Verifier (Apify)", "type": "main", "index": 0 }]]
+    },
+    "Run Swiss KYB Verifier (Apify)": {
+      "main": [[{ "node": "Evaluate Swiss KYB Risk", "type": "main", "index": 0 }]]
+    },
+    "Evaluate Swiss KYB Risk": {
+      "main": [[{ "node": "Route Clean vs Escalated", "type": "main", "index": 0 }]]
+    },
+    "Route Clean vs Escalated": {
+      "main": [
+        [{ "node": "Approve Vendor Onboarding", "type": "main", "index": 0 }],
+        [{ "node": "Escalate to Compliance", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://schmidt-gmp.github.io/b2b-compliance-mcp-n8n-workflows/sitemap.xml

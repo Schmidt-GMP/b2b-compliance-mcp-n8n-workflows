@@ -1,0 +1,195 @@
+{
+  "name": "Bulk Agency llms.txt & AI Search GEO Lead Scoring (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Bulk Agency llms.txt & AI Search (GEO) Lead Scoring\n\n**Actor:** `schmidt_gmp/ai-search-geo-website-auditor`\n**Store:** https://apify.com/schmidt_gmp/ai-search-geo-website-auditor\n\n### Setup\n1. Add environment variable `APIFY_TOKEN` in n8n.\n2. Pass prospect domains via Webhook (`POST /webhook/geo-lead-scoring`) or Manual Trigger.\n3. Prospects missing `llms.txt` or blocking AI bots are scored as High-Intent GEO Agency Leads.",
+        "height": 230,
+        "width": 520
+      },
+      "id": "40040004-0004-4000-8000-000000000001",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 40]
+    },
+    {
+      "parameters": {},
+      "id": "40040004-0004-4000-8000-000000000002",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 320]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "geo-lead-scoring",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "40040004-0004-4000-8000-000000000003",
+      "name": "Prospect List Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 500],
+      "webhookId": "geo-lead-scoring"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fld-domains",
+              "name": "domains",
+              "value": "={{ $json.body?.domains || $json.domains || ['stripe.com', 'cloudflare.com'] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "40040004-0004-4000-8000-000000000004",
+      "name": "Prepare Prospect Domains",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [440, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/schmidt_gmp~ai-search-geo-website-auditor/run-sync-get-dataset-items",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: $json.domains, maxConcurrency: 25, requestTimeoutSecs: 8, checkWellKnownAgents: true, checkDnsEmailAuth: true, maxDomains: 1000 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "40040004-0004-4000-8000-000000000005",
+      "name": "Run AI Search GEO Auditor (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn items.map((item) => {\n  const d = item.json || {};\n  const geoScore = Number(d.geoScore ?? d.readinessScore ?? 50);\n  const hasLlmsTxt = Boolean(d.llmsTxtPresent || d.hasLlmsTxt);\n  const highIntentAgencyLead = !hasLlmsTxt || geoScore < 70;\n  return {\n    json: {\n      ...d,\n      geoScore,\n      hasLlmsTxt,\n      highIntentAgencyLead,\n      leadTier: highIntentAgencyLead ? 'HOT_GEO_REMEDIATION_LEAD' : 'ALREADY_GEO_READY'\n    }\n  };\n});"
+      },
+      "id": "40040004-0004-4000-8000-000000000006",
+      "name": "Score GEO Readiness Gaps",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 400]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-geo-lead",
+              "leftValue": "={{ $json.highIntentAgencyLead }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "40040004-0004-4000-8000-000000000007",
+      "name": "Filter High-Intent Leads",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1160, 400]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "geo-outreach",
+              "name": "nextAction",
+              "value": "PUSH_TO_REVOPS_OUTREACH_SEQUENCE",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "40040004-0004-4000-8000-000000000008",
+      "name": "Queue Agency Outreach",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1400, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "geo-archive",
+              "name": "nextAction",
+              "value": "LOG_BENCHMARK_ONLY",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "40040004-0004-4000-8000-000000000009",
+      "name": "Archive Geo-Ready Benchmark",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1400, 500]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Prepare Prospect Domains", "type": "main", "index": 0 }]]
+    },
+    "Prospect List Webhook": {
+      "main": [[{ "node": "Prepare Prospect Domains", "type": "main", "index": 0 }]]
+    },
+    "Prepare Prospect Domains": {
+      "main": [[{ "node": "Run AI Search GEO Auditor (Apify)", "type": "main", "index": 0 }]]
+    },
+    "Run AI Search GEO Auditor (Apify)": {
+      "main": [[{ "node": "Score GEO Readiness Gaps", "type": "main", "index": 0 }]]
+    },
+    "Score GEO Readiness Gaps": {
+      "main": [[{ "node": "Filter High-Intent Leads", "type": "main", "index": 0 }]]
+    },
+    "Filter High-Intent Leads": {
+      "main": [
+        [{ "node": "Queue Agency Outreach", "type": "main", "index": 0 }],
+        [{ "node": "Archive Geo-Ready Benchmark", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

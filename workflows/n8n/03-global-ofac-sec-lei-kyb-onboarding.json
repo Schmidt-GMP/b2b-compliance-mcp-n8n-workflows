@@ -1,0 +1,195 @@
+{
+  "name": "Global OFAC/EU/UN Sanctions, SEC & LEI KYB Onboarding (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Global Corporate KYB, OFAC/EU/UN Sanctions, SEC & LEI Screener\n\n**Actor:** `schmidt_gmp/global-sanctions-sec-kyb-screener`\n**Store:** https://apify.com/schmidt_gmp/global-sanctions-sec-kyb-screener\n\n### Setup\n1. Add environment variable `APIFY_TOKEN` in n8n.\n2. Submit corporate entities via Webhook (`POST /webhook/global-kyb-screener`) or test manually with Apple Inc. & Nokia Oyj.\n3. Sanctions hits immediately trigger compliance hold.",
+        "height": 230,
+        "width": 520
+      },
+      "id": "30030003-0003-4000-8000-000000000001",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 40]
+    },
+    {
+      "parameters": {},
+      "id": "30030003-0003-4000-8000-000000000002",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 320]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "global-kyb-screener",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "30030003-0003-4000-8000-000000000003",
+      "name": "CRM Deal Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 500],
+      "webhookId": "global-kyb-screener"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fld-entities",
+              "name": "entities",
+              "value": "={{ $json.body?.entities || $json.entities || [{ companyName: 'Apple Inc.', entityType: 'Organization', countryCode: 'US', ticker: 'AAPL', cik: '0000320193', lei: 'HWUPKR0MPOU8FGXBT394' }, { companyName: 'Nokia Oyj', entityType: 'Organization', countryCode: 'FI', ticker: 'NOK', lei: '549300A0JPRWG1KI7U06', vatNumber: 'FI01120389' }] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "30030003-0003-4000-8000-000000000004",
+      "name": "Prepare Entity Batch",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [440, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/schmidt_gmp~global-sanctions-sec-kyb-screener/run-sync-get-dataset-items",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ entities: $json.entities, sanctionsFuzzyThreshold: 88, enableSecEdgar: true, enableSanctions: true, enableGleifLei: true, enableEuViesVat: true, secUserAgent: 'GlobalCorporateKYBScreener/1.0 (compliance-ops@apify-kyb-screener.io)' }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "30030003-0003-4000-8000-000000000005",
+      "name": "Run Global Sanctions & SEC Screener (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn items.map((item) => {\n  const d = item.json || {};\n  const sanctionsHits = Number(d.sanctionsMatchCount || d.sanctionsMatches?.length || 0);\n  const flagged = sanctionsHits > 0 || Boolean(d.sanctionsFlagged);\n  return {\n    json: {\n      ...d,\n      sanctionsHits,\n      sanctionsFlagged: flagged,\n      kybStatus: flagged ? 'SANCTIONS_HIT_BLOCKED' : 'KYB_CLEARED'\n    }\n  };\n});"
+      },
+      "id": "30030003-0003-4000-8000-000000000006",
+      "name": "Evaluate Sanctions & LEI Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 400]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-global-kyb",
+              "leftValue": "={{ $json.sanctionsFlagged }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "30030003-0003-4000-8000-000000000007",
+      "name": "Route Cleared vs Sanctions Hold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1160, 400]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "glob-ok",
+              "name": "status",
+              "value": "KYB_VERIFIED_FOR_CONTRACTING",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "30030003-0003-4000-8000-000000000008",
+      "name": "Proceed to Contracting",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1400, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "glob-block",
+              "name": "status",
+              "value": "BLOCKED_OFAC_EU_UN_REVIEW",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "30030003-0003-4000-8000-000000000009",
+      "name": "Block & Escalate AML Team",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1400, 500]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Prepare Entity Batch", "type": "main", "index": 0 }]]
+    },
+    "CRM Deal Webhook": {
+      "main": [[{ "node": "Prepare Entity Batch", "type": "main", "index": 0 }]]
+    },
+    "Prepare Entity Batch": {
+      "main": [[{ "node": "Run Global Sanctions & SEC Screener (Apify)", "type": "main", "index": 0 }]]
+    },
+    "Run Global Sanctions & SEC Screener (Apify)": {
+      "main": [[{ "node": "Evaluate Sanctions & LEI Status", "type": "main", "index": 0 }]]
+    },
+    "Evaluate Sanctions & LEI Status": {
+      "main": [[{ "node": "Route Cleared vs Sanctions Hold", "type": "main", "index": 0 }]]
+    },
+    "Route Cleared vs Sanctions Hold": {
+      "main": [
+        [{ "node": "Proceed to Contracting", "type": "main", "index": 0 }],
+        [{ "node": "Block & Escalate AML Team", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
